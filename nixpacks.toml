@@ -1,0 +1,16 @@
+[phases.setup]
+nixPkgs = ['nodejs_20', 'npm-9_x']
+
+[phases.build]
+cmds = [
+    "cd server && npm install && npm run build",
+    "cd client && npm install && npm run build",
+    "mkdir -p server/dist/public",
+    "cp -r client/dist/* server/dist/public/"
+]
+
+[phases.build]
+cacheDirectories = ['server/node_modules', 'client/node_modules']
+
+[start]
+cmd = 'cd server && npm start'

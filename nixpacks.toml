@@ -3,14 +3,21 @@ nixPkgs = ['nodejs_20', 'npm-9_x']
 
 [phases.build]
 cmds = [
-    "cd server && npm install && npm run build",
-    "cd client && npm install && npm run build",
+    "echo 'Installing server dependencies...'",
+    "cd server && npm install",
+    "echo 'Installing client dependencies...'",
+    "cd client && npm install",
+    "echo 'Building client...'",
+    "cd client && npm run build",
+    "echo 'Copying client build to server...'",
     "mkdir -p server/dist/public",
-    "cp -r client/dist/* server/dist/public/"
+    "cp -r client/dist/* server/dist/public/",
+    "echo 'Build complete!'",
+    "ls -la server/dist/public/"
 ]
 
 [phases.build]
-cacheDirectories = ['server/node_modules', 'client/node_modules']
+cacheDirectories = ['server/node_modules', 'client/node_modules', 'client/dist']
 
 [start]
 cmd = 'cd server && npm start'

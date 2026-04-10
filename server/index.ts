@@ -105,15 +105,36 @@ app.use('/api/calendar', calendarRoutes);
 
 // Serve static files from client dist in production
 if (process.env.NODE_ENV === 'production') {
-  const publicPath = path.join(__dirname, '../client/dist');
-  app.use(express.static(publicPath));
+  // Check multiple possible paths
+  const possiblePaths = [
+    path.join(__dirname, '../client/dist'),      // Local dev
+    path.join(__dirname, 'dist/public'),          // Railway build
+    path.join(__dirname, '../dist/public'),       // Alternative Railway
+    path.join(__dirname, 'public'),               // Simple public folder
+    '/app/client/dist',                           // Docker/Railway absolute
+  ];
   
-  // Serve index.html for all non-API routes (SPA support)
-  app.get('*', (req, res) => {
-    if (!req.path.startsWith('/api/') && !req.path.startsWith('/health')) {
-      res.sendFile(path.join(publicPath, 'index.html'));
+  let publicPath = null;
+  for (const p of possiblePaths) {
+    if (require('fs').existsSync(p)) {
+      publicPath = p;
+      logger.info(`Serving static files from: ${p}`);
+      break;
     }
-  });
+  }
+  
+  if (publicPath) {
+    app.use(express.static(publicPath));
+    
+    // Serve index.html for all non-API routes (SPA support)
+    app.get('*', (req, res) => {
+      if (!req.path.startsWith('/api/') && !req.path.startsWith('/health')) {
+        res.sendFile(path.join(publicPath, 'index.html'));
+      }
+    });
+  } else {
+    logger.warn('No static files found. Checked paths: ' + possiblePaths.join(', '));
+  }
 }
 
 // Error handling

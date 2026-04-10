@@ -3,21 +3,25 @@ nixPkgs = ['nodejs_20', 'npm-9_x']
 
 [phases.build]
 cmds = [
+    "echo '=== Building VisaPrep.ai ==='",
+    "export NODE_ENV=production",
     "echo 'Installing server dependencies...'",
     "cd server && npm install",
     "echo 'Installing client dependencies...'",
     "cd client && npm install",
-    "echo 'Building client...'",
+    "echo 'Building client for production...'",
     "cd client && npm run build",
-    "echo 'Copying client build to server...'",
+    "echo '=== Copying client build ==='",
     "mkdir -p server/dist/public",
     "cp -r client/dist/* server/dist/public/",
-    "echo 'Build complete!'",
-    "ls -la server/dist/public/"
+    "echo 'Verifying build...'",
+    "ls -la server/dist/public/",
+    "cat server/dist/public/index.html | head -20",
+    "echo '=== Build complete ==='"
 ]
 
 [phases.build]
-cacheDirectories = ['server/node_modules', 'client/node_modules', 'client/dist']
+cacheDirectories = ['server/node_modules', 'client/node_modules']
 
 [start]
-cmd = 'cd server && npm start'
+cmd = 'cd server && NODE_ENV=production npm start'

@@ -19,8 +19,6 @@ cmds = [
     "cat server/dist/public/index.html | head -20",
     "echo '=== Build complete ==='"
 ]
-
-[phases.build]
 cacheDirectories = ['server/node_modules', 'client/node_modules']
 
 [start]
